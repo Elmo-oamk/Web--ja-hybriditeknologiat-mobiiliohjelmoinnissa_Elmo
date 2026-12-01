@@ -3,15 +3,15 @@ import { Task } from '../types/Todo'
 
 interface TodoItemProps {
     item: Task,
-    deleteTodo: (id: number) => Promise<void>;
-    toggleTodo: (id: number, completed: number) => Promise<void>;
+    deleteTodo: (id: number) => void;
+    toggleTodo: (id: number) => void;
 }
 export default function Row({ item, deleteTodo, toggleTodo }: TodoItemProps) {
     return (
         <View style={styles.todoItem}>
             <TouchableOpacity
                 style={{ flex: 1 }}
-                onPress={() => toggleTodo(item.id, item.completed)}
+                onPress={() => toggleTodo(item.id)}
                 accessibilityRole="button"
                 accessibilityLabel={item.completed
                     ? `Mark ${item.text} as incomplete`

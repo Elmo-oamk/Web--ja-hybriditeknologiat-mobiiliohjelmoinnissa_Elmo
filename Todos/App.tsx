@@ -1,46 +1,15 @@
 import { StatusBar } from 'expo-status-bar';
-import { useState, useEffect } from 'react';
 import { FlatList, StyleSheet, TextInput, View, Text, Button } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import type { Task } from './types/Todo';
 import Row from './components/Row';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useTodos } from './hooks/useTodos';
 
 export default function App() {
-  const [tasks, setTasks] = useState<Task[]>([])
-  const [input, setInput] = useState<string>("")
+  const { tasks, input, setInput, addTask, toggleTask, removeTask } = useTodos();
 
-  const STORAGE_KEY = 'tasks';
-
-  useEffect(() => {
-    const load = async () => {
-      const json = await AsyncStorage.getItem(STORAGE_KEY);
-      if (json) setTasks(JSON.parse(json));
-    };
-    load();
-  }, []);
-
-
-  const saveTasks = async (newTasks: Task[]) => {
-    setTasks(newTasks);
-    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(newTasks));
-  };
-  const addTodo = async () => {
-    if (!input.trim()) return;
-    await saveTasks([...tasks, { id: Date.now(), text: input, completed: 0 }]);
-    setInput('');
-  };
-
-  const toggleTodo = async (id: number, completed: number) => {
-    await saveTasks(tasks.map(t =>
-      t.id === id ? { ...t, completed: completed ? 0 : 1 } : t
-    ));
-  };
-
-  const deleteTodo = async (id: number) => {
-    await saveTasks(tasks.filter(t => t.id !== id));
-  };
   return (
+
     <SafeAreaProvider>
       <SafeAreaView style={styles.container}>
         <Text style={styles.title}>Todo list</Text>
@@ -50,9 +19,9 @@ export default function App() {
             value={input}
             placeholder='Enter task'
             onChangeText={setInput}
-            onSubmitEditing={addTodo}
+            onSubmitEditing={addTask}
           />
-          <Button title="Save" onPress={addTodo} />
+          <Button title="Save" onPress={addTask} />
         </View>
         <FlatList<Task>
           data={tasks}
@@ -60,8 +29,8 @@ export default function App() {
           renderItem={({ item }) => (
             <Row
               item={item}
-              deleteTodo={deleteTodo}
-              toggleTodo={toggleTodo}
+              deleteTodo={removeTask}
+              toggleTodo={toggleTask}
             />
           )}
         />
